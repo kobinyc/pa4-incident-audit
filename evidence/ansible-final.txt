@@ -1,0 +1,47 @@
+
+PLAY [Deploy linkwatch to the web servers] *************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [bytown-web1-9]
+ok: [bytown-web2-9]
+
+TASK [Install Python] **********************************************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+TASK [Create the program folder and its data folder] ***************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+TASK [Copy linkwatch.py] *******************************************************
+ok: [bytown-web1-9]
+ok: [bytown-web2-9]
+
+TASK [Copy server.py] **********************************************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+TASK [Copy the log file] *******************************************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+TASK [Write the settings file from a template] *********************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+TASK [Start linkwatch if it is not running] ************************************
+ok: [bytown-web2-9 -> localhost]
+ok: [bytown-web1-9 -> localhost]
+
+TASK [Apply pending restarts] **************************************************
+
+TASK [Apply pending restarts] **************************************************
+
+TASK [Check that linkwatch answers with the seed] ******************************
+ok: [bytown-web2-9]
+ok: [bytown-web1-9]
+
+PLAY RECAP *********************************************************************
+bytown-web1-9              : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+bytown-web2-9              : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

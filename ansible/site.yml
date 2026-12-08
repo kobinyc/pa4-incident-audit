@@ -5,7 +5,7 @@
     - name: Install Python
       ansible.builtin.apt:
         name: python3
-        state: installed
+        state: present
         update_cache: true
         cache_valid_time: 3600
 
@@ -44,9 +44,16 @@
 
     - name: Start linkwatch if it is not running
       ansible.builtin.shell:
-        cmd: nohup python3 server.py > linkwatch.out 2>&1 &
-        chdir: "{{ app_dir }}"
-        creates: "{{ app_dir }}/linkwatch.out"
+        cmd: |
+          if ! docker exec {{ inventory_hostname }} python3 -c "import urllib.request; urllib.request.urlopen('http://localhost:{{ app_port }}/health', timeout=2)" >/dev/null 2>&1; then
+            docker exec -d {{ inventory_hostname }} sh -c 'cd {{ app_dir }} && exec python3 server.py >> linkwatch.out 2>&1' && echo STARTED
+          fi
+      delegate_to: localhost
+      register: startup
+      changed_when: "'STARTED' in startup.stdout"
+
+    - name: Apply pending restarts
+      ansible.builtin.meta: flush_handlers
 
     - name: Check that linkwatch answers with the seed
       ansible.builtin.uri:
@@ -58,5 +65,7 @@
   handlers:
     - name: Restart linkwatch
       ansible.builtin.shell:
-        cmd: pkill -f server.py; nohup python3 server.py > linkwatch.out 2>&1 &
+        cmd: |
+          pkill -f '[p]ython3 server.py' || true
+          nohup python3 server.py > linkwatch.out 2>&1 &
         chdir: "{{ app_dir }}"
